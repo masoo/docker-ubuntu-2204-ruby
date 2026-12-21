@@ -1,0 +1,16 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    # "/" covers .github/workflows. The composite action must be listed separately.
+    directories:
+      - "/"
+      - "/.github/actions/docker_hub_push"
+    schedule:
+      interval: "weekly"
+    # Wait before adopting new releases, in case one turns out to be compromised.
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns:
+          - "*"
