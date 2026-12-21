@@ -61,6 +61,15 @@ RUN set -ex \
   && ruby-build ${RUBY_VERSION} /opt/ruby
 
 FROM base AS final
+# The apt layer in "base" stays cached until ubuntu:22.04 itself is updated, so
+# apply newer package updates here. Keep this before COPY so that the layer is
+# shared by all Ruby versions.
+ARG CACHE_BUST=default
+RUN set -ex \
+  && echo "Cache bust: $CACHE_BUST" \
+  && apt-get update \
+  && DEBIAN_FRONTEND=noninteractive apt-get -y upgrade \
+  && rm -rf /var/lib/apt/lists/*
 COPY --from=builder /opt/ruby /opt/ruby
 ARG RUBY_VERSION=4.0.10
 ENV RUBY_VERSION=${RUBY_VERSION}
