@@ -48,6 +48,11 @@ RUN set -ex \
   && echo "Cache bust: $CACHE_BUST"
 
 FROM base2 AS builder
+# ZJIT requires rustc 1.85.0 or later, but the default rustc on Ubuntu 22.04 is 1.75.
+RUN set -ex \
+  && apt-get update \
+  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends rustc-1.85 \
+  && ln -s /usr/bin/rustc-1.85 /usr/local/bin/rustc
 ARG RUBY_VERSION=4.1.0
 ENV RUBY_VERSION=${RUBY_VERSION}
 ENV PATH=/opt/rbenv/plugins/ruby-build/bin:$PATH
